@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+release/
+*.tsbuildinfo
+.vite/
+
+# Local environment & secrets (Companion token is stored by DPAPI outside the repo, never here)
+.env
+.env.*
+!.env.example
+*.dpapi
+*.pem
+*.key
+*.crt
+*.pfx
+companion-token*
+devices.json
+control.json
+control-app.json
+*.exe
+*.dll
+*.zip
+*.blob
+.dev-data/
+
+# Logs & temp
+*.log
+logs/
+*.tmp
+coverage/
+/CLAUDE.md
+
+# IDE (shared run configurations live in .run/)
+.idea/
+.vscode/
+*.iml
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# .NET build output
+bin/
+obj/
+/AGENTS.md

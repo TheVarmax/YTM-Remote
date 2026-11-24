@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Debug Server (tsx)" type="NodeJSConfigurationType" folderName="Debug" node-parameters="--import tsx --env-file-if-exists=.env" path-to-js-file="src/server/main.ts" working-dir="$PROJECT_DIR$">
+    <method v="2" />
+  </configuration>
+</component>

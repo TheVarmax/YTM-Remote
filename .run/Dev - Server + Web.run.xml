@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Dev: Server + Web" type="CompoundRunConfigurationType">
+    <toRun name="Server (watch)" type="js.build_tools.npm" />
+    <toRun name="Web (Vite HMR)" type="js.build_tools.npm" />
+    <method v="2" />
+  </configuration>
+</component>

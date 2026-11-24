@@ -1,0 +1,62 @@
+{
+  "name": "ytm-remote",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Remote control for YouTube Music Desktop App (YTMDesktop) from an iPhone over the local network",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "tsx watch --clear-screen=false --env-file-if-exists=.env src/server/main.ts",
+    "dev:web": "vite",
+    "dev:lan": "concurrently -k -n web-build,server -c magenta,cyan \"vite build --watch\" \"npm:dev:server\"",
+    "dev:mock": "npm run build && tsx scripts/dev-mock.ts",
+    "stop": "tsx --env-file-if-exists=.env src/server/main.ts --stop",
+    "build": "npm run typecheck && npm run build:web && npm run build:server",
+    "build:web": "vite build",
+    "build:server": "pwsh.exe -NoProfile -File scripts/windows/Build.ps1 -Target Server",
+    "start": "node --env-file-if-exists=.env dist/server.cjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "package": "pwsh.exe -NoProfile -File scripts/windows/Build.ps1 -Target Package",
+    "installer": "pwsh.exe -NoProfile -File scripts/windows/Build.ps1 -Target Installer",
+    "icons": "node scripts/gen-icons.mjs"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/static": "^10.1.12",
+    "fastify": "^5.12.8",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "lucide-react": "^1.79.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}
