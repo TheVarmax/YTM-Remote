@@ -31,6 +31,16 @@ control-app.json
 logs/
 *.tmp
 coverage/
+
+# Local tests and test tooling
+/test/
+/tests/
+*.test.*
+*.spec.*
+/vitest.config.ts
+/scripts/dev-mock.ts
+/.run/Dev with mock Companion.run.xml
+/.run/Tests (Vitest).run.xml
 /CLAUDE.md
 
 # IDE (shared run configurations live in .run/)

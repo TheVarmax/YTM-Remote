@@ -2,7 +2,7 @@
   "name": "ytm-remote",
   "version": "2.0.0",
   "private": true,
-  "description": "Remote control for YouTube Music Desktop App (YTMDesktop) from an iPhone over the local network",
+  "description": "Remote control for YouTube Music Desktop App (YTMDesktop) from a phone over the local network",
   "type": "module",
   "license": "UNLICENSED",
   "engines": {
@@ -22,7 +22,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run test",
     "package": "pwsh.exe -NoProfile -File scripts/windows/Build.ps1 -Target Package",

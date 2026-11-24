@@ -9,7 +9,7 @@ export const ConfigSchema = z.object({
   companionUrl: z.string().url().default("http://127.0.0.1:9863"),
   /** Additional Host names allowed for the mobile UI (e.g. a DNS name from your router). */
   extraHosts: z.array(z.string().min(1).max(253)).default([]),
-  /** Optional HTTPS. Paths to PEM files trusted by the iPhone (see README). */
+  /** Optional HTTPS. Paths to PEM files trusted by the phone's browser (see README). */
   tls: z.object({ certFile: z.string(), keyFile: z.string() }).nullable().default(null),
   logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
   /** LAN IPv4 shown in the QR code / phone address. null = pick the best interface automatically. */

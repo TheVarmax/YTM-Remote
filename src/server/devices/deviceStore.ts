@@ -50,7 +50,7 @@ export class DeviceStore {
     const secret = crypto.randomBytes(32).toString("base64url");
     const device: Device = {
       id,
-      name: name.trim().slice(0, 60) || "iPhone",
+      name: name.trim().slice(0, 60) || "Phone",
       secretHash: sha256(secret),
       createdAt: Date.now(),
       lastSeenAt: Date.now(),

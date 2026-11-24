@@ -1,20 +1,13 @@
 import { useEffect, useState } from "react";
 import { Loader2, MonitorSmartphone } from "lucide-react";
 import { checkSession, pollPairing, requestPairing } from "../lib/store";
+import { HomeScreen } from "./HomeScreen";
 
 type Phase = { step: "name" } | { step: "waiting"; requestId: string; shortCode: string; expiresAt: number } | { step: "failed"; message: string };
 
-function defaultName(): string {
-  const ua = navigator.userAgent;
-  if (/iPad/.test(ua)) return "iPad";
-  if (/iPhone/.test(ua)) return "iPhone";
-  if (/Android/.test(ua)) return "Android phone";
-  return "Phone";
-}
-
 /** First run on a phone: ask the PC for access, then wait until the user allows it in YTM Remote on the PC. */
 export function Pairing({ unreachable }: { unreachable: boolean }) {
-  const [name, setName] = useState(defaultName);
+  const [name, setName] = useState("Phone");
   const [phase, setPhase] = useState<Phase>({ step: "name" });
   const [busy, setBusy] = useState(false);
 
@@ -73,7 +66,7 @@ export function Pairing({ unreachable }: { unreachable: boolean }) {
       onSubmit={async e => {
         e.preventDefault();
         setBusy(true);
-        const r = await requestPairing(name.trim() || defaultName());
+        const r = await requestPairing(name.trim() || "Phone");
         setBusy(false);
         setPhase(r.ok ? { step: "waiting", requestId: r.requestId, shortCode: r.shortCode, expiresAt: r.expiresAt } : { step: "failed", message: r.message });
       }}
@@ -93,10 +86,7 @@ export function Pairing({ unreachable }: { unreachable: boolean }) {
       <button className="btn primary wide" type="submit" disabled={busy || !name.trim()}>
         {busy ? "Connecting…" : "Connect"}
       </button>
-      <p className="footnote">
-        Tip: on iPhone, tap Share → <b>Add to Home Screen</b> first and connect from the Home Screen app — it keeps its own
-        storage, separate from Safari.
-      </p>
+      <HomeScreen className="footnote" />
     </form>
   );
 }

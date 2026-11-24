@@ -1,4 +1,4 @@
-// Registered only in a secure context (HTTPS with a certificate the iPhone trusts).
+// Registered only in a secure context (HTTPS with a certificate the browser trusts).
 // Caches the static app shell so the UI opens instantly; API and live data always go to the network.
 const CACHE = "ytmr-shell-v1";
 

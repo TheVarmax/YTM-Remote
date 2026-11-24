@@ -1,6 +1,6 @@
 # YTM Remote
 
-Control [YouTube Music Desktop](https://github.com/ytmdesktop/ytmdesktop) from your phone over your home network. Music plays on your Windows PC.
+Control [YouTube Music Desktop](https://github.com/ytmdesktop/ytmdesktop) from an iPhone or Android phone on your home network. Music plays on your Windows PC.
 
 - Play or pause, skip tracks, seek, and adjust playback volume.
 - Browse your queue, playlists, and listening history. Available queue actions depend on your version of YouTube Music Desktop.
@@ -21,7 +21,13 @@ To update, run Setup again. To uninstall, use **Settings → Apps**. Both keep y
 2. In YTM Remote, open **Overview** and click **Ask for permission**. Check that the codes match, then click **Allow** in YouTube Music Desktop.
 3. Connect your phone and PC to the same network. Scan the QR code in **Overview**, or choose **Copy phone address** from the Windows tray.
 4. Open the address on your phone, name the device, and send a pairing request. Compare the pairing codes and approve the request on the PC. You can revoke access later from **Devices**.
-5. On iPhone, use **Share → Add to Home Screen** in Safari to get a dedicated icon. If it asks you to pair again, approve the new request on the PC.
+
+### Add a Home Screen icon
+
+The remote works in Safari on iPhone and Chrome on Android. You can use it in the browser or open it from your Home Screen.
+
+- On **iPhone**, use **Share → Add to Home Screen** in Safari. If the Home Screen app asks you to pair again, approve the request on the PC.
+- On **Android**, use **Menu → Install and create shortcut** in Chrome (or **Add to Home screen** on older versions). Choose **Install** when offered, or **Create shortcut** to open the remote in Chrome. An HTTP address on your home network still works as a browser shortcut.
 
 ### Music search
 
@@ -40,7 +46,7 @@ The default port is `8765`. If it is busy, the bridge tries the next nine ports.
 
 Phone access uses HTTP by default, so use a trusted local network. Settings, listening history, paired devices, and the DPAPI-protected Companion token live under `%APPDATA%\YTMRemote`. Logs and WebView2 data live under `%LOCALAPPDATA%\YTMRemote`.
 
-Some personal playlist tracks and artwork may be unavailable through Companion. iPhone lock-screen playback controls may be unavailable because the PC plays the audio.
+Some personal playlist tracks and artwork may be unavailable through Companion. The phone's lock-screen media controls may be unavailable because the PC plays the audio.
 
 ## Develop and build
 
@@ -51,18 +57,18 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173` for the phone UI or `http://127.0.0.1:5173/desktop.html` for the desktop UI. Use `npm run dev:mock` for a simulated Companion server. WebStorm run configurations are in `.run/`, and local settings are described in `.env.example`.
+Open `http://127.0.0.1:5173` for the phone UI or `http://127.0.0.1:5173/desktop.html` for the desktop UI. WebStorm run configurations are in `.run/`, and local settings are described in `.env.example`.
 
 | Command | Result |
 | --- | --- |
-| `npm run check` | Check types, lint, and run tests |
+| `npm run check` | Check types, lint, and run any local tests |
 | `npm run build` | Build the frontend and bridge |
 | `npm run package` | Run checks and build the portable app in `release/YTMRemote` |
 | `npm run installer` | Build `release/YTM-Remote-2.0.0-Setup-x64.exe` and its SHA-256 checksum |
 
 Builds are unsigned by default. To sign a build, set `YTMR_SIGN_CERT_SHA1` to your code-signing certificate's thumbprint. Set `YTMR_SIGNTOOL` to the Windows SDK's SignTool path if needed.
 
-To smoke-test the portable build, quit YTM Remote from the tray, then run `pwsh -NoProfile -File test/production.ps1` from a Windows desktop session. The test uses a separate profile while sharing the installed app's single-instance lock. Add `-LiveCompanion` to verify the real Companion connection with the existing encrypted token and `-RequireDashboard` to verify that WebView2 loads the desktop UI.
+Tests and the Companion simulator are kept in local checkouts. If you have the local test files, use `npm run dev:mock` for the simulator. To smoke-test a portable build, quit YTM Remote from the tray and run `pwsh -NoProfile -File test/production.ps1` in a Windows desktop session. Add `-LiveCompanion` to verify the real Companion connection with the existing encrypted token and `-RequireDashboard` to verify the desktop UI.
 
 ### Project layout
 

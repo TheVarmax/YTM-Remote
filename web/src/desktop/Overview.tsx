@@ -205,7 +205,7 @@ function Onboarding({ step, s, refresh }: { step: "start-ytmd" | "authorize" | "
           <p>
             Scan the QR code below with your phone. Your PC will then ask you to <b>allow</b> the phone.
           </p>
-          <p className="muted small">On iPhone: after opening the page, tap Share → Add to Home Screen for an app-like experience.</p>
+          <p className="muted small">You can add YTM Remote to your phone's home screen from its browser menu.</p>
         </div>
       )}
     </section>

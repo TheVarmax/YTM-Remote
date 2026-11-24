@@ -6,6 +6,7 @@ import { unpair, useApp } from "../lib/store";
 import { setTheme, useTheme, type ThemePref } from "../lib/theme";
 import { run, toast } from "../lib/toast";
 import { closeLayer } from "../lib/ui";
+import { HomeScreen } from "./HomeScreen";
 import { Sheet } from "./Sheet";
 
 export function SettingsSheet() {
@@ -60,6 +61,7 @@ export function SettingsSheet() {
           )}
         </dl>
         {app.insecure && <p className="sheet-note">The connection is not encrypted (HTTP). Use YTM Remote only on your home network.</p>}
+        <HomeScreen className="sheet-note" />
       </div>
 
       <div className="set-group">
