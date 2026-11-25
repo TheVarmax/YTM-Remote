@@ -7,11 +7,10 @@ import type {
   CommandResult,
   Features,
   HelloPayload,
-  PlayerSnapshot,
   ServerToClientEvents,
 } from "../../shared/protocol";
-import type { CompanionBridge } from "../companion/bridge";
-import { CommandEnvelopeSchema } from "../companion/commands";
+import type { PlayerBridge } from "../playerBridge";
+import { CommandEnvelopeSchema } from "../../electron/player/commands";
 import type { Config } from "../config";
 import type { DeviceStore } from "../devices/deviceStore";
 import type { HistoryStore } from "../history";
@@ -26,7 +25,7 @@ type ClientSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<st
 
 export interface ClientSocketOptions {
   server: HttpServer | HttpsServer;
-  bridge: CompanionBridge;
+  bridge: PlayerBridge;
   devices: DeviceStore;
   history: HistoryStore;
   search: YtmSearch;
@@ -137,7 +136,7 @@ export function createClientSocket(opts: ClientSocketOptions): ClientSocketHandl
         result = await bridge.sendCommand(parsed.data.command);
       } catch (err) {
         log.error("command handler failed", err);
-        result = { ok: false, error: "companion_error", message: "Unexpected error" };
+        result = { ok: false, error: "player_error", message: "Unexpected error" };
       }
       reply(result);
     });
@@ -179,10 +178,6 @@ export function createClientSocket(opts: ClientSocketOptions): ClientSocketHandl
 
     socket.on("browseAlbum", async (albumId, ack) => {
       if (typeof ack !== "function" || !stillAuthorized(socket)) return;
-      if (!opts.getConfig().searchEnabled) {
-        ack({ ok: false, message: "Music search is off. Turn it on in YTM Remote on your PC." });
-        return;
-      }
       if (typeof albumId !== "string" || !ALBUM_ID_RE.test(albumId)) {
         ack({ ok: false, message: "This album is unavailable." });
         return;
@@ -192,19 +187,16 @@ export function createClientSocket(opts: ClientSocketOptions): ClientSocketHandl
         return;
       }
       try {
-        ack({ ok: true, data: await opts.search.browseAlbum(albumId) });
-      } catch (err) {
-        log.warn("album lookup failed", { message: err instanceof Error ? err.message : String(err) });
-        ack({ ok: false, message: "Couldn't load the album tracks. Try again in a moment." });
+        const data = await bridge.browseAlbum(albumId);
+        if (socket.connected && stillAuthorized(socket)) ack({ ok: true, data });
+      } catch {
+        log.warn("album lookup failed");
+        ack({ ok: false, message: bridge.status.detail ?? "Couldn't load the album tracks. Try again in a moment." });
       }
     });
 
     socket.on("browsePlaylist", async (playlistId, ack) => {
       if (typeof ack !== "function" || !stillAuthorized(socket)) return;
-      if (!opts.getConfig().searchEnabled) {
-        ack({ ok: false, message: "Track lists need Music search. Turn it on in YTM Remote on your PC." });
-        return;
-      }
       if (typeof playlistId !== "string" || !PLAYLIST_ID_RE.test(playlistId)) {
         ack({ ok: false, message: "This playlist is unavailable." });
         return;
@@ -214,28 +206,21 @@ export function createClientSocket(opts: ClientSocketOptions): ClientSocketHandl
         return;
       }
       try {
-        ack({ ok: true, data: await opts.search.browsePlaylist(playlistId) });
-      } catch (err) {
-        log.warn("playlist lookup failed", { message: err instanceof Error ? err.message : String(err) });
-        ack({ ok: false, message: "YouTube Music doesn't share the tracks of this playlist (private playlists and Liked music stay in your account). You can still play it." });
+        const data = await bridge.browsePlaylist(playlistId);
+        if (socket.connected && stillAuthorized(socket)) ack({ ok: true, data });
+      } catch {
+        log.warn("playlist lookup failed");
+        const message = bridge.status.phase === "sign_in_required"
+          ? "Sign in to YouTube Music in YTM Remote on your PC to load the playlist tracks."
+          : "Couldn't load the playlist tracks. Try again in a moment.";
+        ack({ ok: false, message });
       }
     });
 
     socket.on("disconnect", reason => log.debug("phone disconnected", { device: socket.data.deviceId, reason }));
   });
 
-  // State updates can arrive many times per second while playing; forward at most every 150 ms (trailing).
-  let pendingState: PlayerSnapshot | null | undefined;
-  let stateTimer: NodeJS.Timeout | null = null;
-  bridge.on("state", state => {
-    pendingState = state;
-    if (stateTimer) return;
-    stateTimer = setTimeout(() => {
-      stateTimer = null;
-      if (pendingState !== undefined) io.emit("state", pendingState);
-      pendingState = undefined;
-    }, 150);
-  });
+  bridge.on("state", state => io.emit("state", state, Date.now()));
   bridge.on("status", status => io.emit("status", status));
   bridge.on("playlists", playlists => io.emit("playlists", playlists));
   opts.history.on("change", entries => io.emit("history", entries));

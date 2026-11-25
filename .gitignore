@@ -7,18 +7,15 @@ release/
 *.tsbuildinfo
 .vite/
 
-# Local environment & secrets (Companion token is stored by DPAPI outside the repo, never here)
+# Local environment & secrets
 .env
 .env.*
 !.env.example
-*.dpapi
 *.pem
 *.key
 *.crt
 *.pfx
-companion-token*
 devices.json
-control.json
 control-app.json
 *.exe
 *.dll
@@ -38,8 +35,6 @@ coverage/
 *.test.*
 *.spec.*
 /vitest.config.ts
-/scripts/dev-mock.ts
-/.run/Dev with mock Companion.run.xml
 /.run/Tests (Vitest).run.xml
 /CLAUDE.md
 
@@ -53,7 +48,4 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
-# .NET build output
-bin/
-obj/
 /AGENTS.md

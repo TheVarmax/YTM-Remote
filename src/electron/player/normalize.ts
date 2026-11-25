@@ -2,7 +2,6 @@ import { z } from "zod";
 import type {
   LikeStatus,
   NowPlaying,
-  Playlist,
   PlayerSnapshot,
   QueueEntry,
   QueueSnapshot,
@@ -10,13 +9,6 @@ import type {
   TrackState,
 } from "../../shared/protocol";
 import { ALBUM_ID_RE } from "../../shared/protocol";
-
-/*
- * Raw Companion API v1 shapes, verified against YTMDesktop 2.1.0
- * (src/main/integrations/companion-server/api/v1/index.ts → transformPlayerState and
- *  src/shared/playerstatestore/types.ts). Parsing is deliberately lenient: every field
- * may be missing or null, wrong types fall back to safe defaults instead of failing.
- */
 
 const num = (fallback: number) => z.coerce.number().refine(Number.isFinite).catch(fallback);
 const str = z.string().catch("");
@@ -81,9 +73,6 @@ export const RawState = z.object({
   video: RawVideo.optional(),
   playlistId: nullableStr.optional(),
 });
-export type RawStateType = z.infer<typeof RawState>;
-
-export const RawPlaylists = z.array(z.object({ id: z.string(), title: z.string().catch("") }).nullable().catch(null)).catch([]);
 
 const TRACK_STATES: Record<number, TrackState> = { [-1]: "unknown", 0: "paused", 1: "playing", 2: "buffering" };
 const REPEAT_MODES: Record<number, RepeatMode> = { [-1]: "unknown", 0: "none", 1: "all", 2: "one" };
@@ -165,7 +154,7 @@ function normalizeVideo(raw: z.infer<typeof RawVideo> | undefined): NowPlaying |
   };
 }
 
-/** Convert a raw `GET /state` / `state-update` payload into the mobile protocol snapshot. */
+/** Convert the untrusted page adapter payload into the mobile protocol snapshot. */
 export function normalizeState(input: unknown, receivedAt = Date.now()): PlayerSnapshot | null {
   const parsed = RawState.safeParse(input);
   if (!parsed.success) return null;
@@ -184,8 +173,4 @@ export function normalizeState(input: unknown, receivedAt = Date.now()): PlayerS
     queue: normalizeQueue(queue),
     receivedAt,
   };
-}
-
-export function normalizePlaylists(input: unknown): Playlist[] {
-  return RawPlaylists.parse(input).filter((p): p is Playlist => !!p && !!p.id);
 }

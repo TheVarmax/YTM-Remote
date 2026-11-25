@@ -8,7 +8,7 @@ type Desktop = AdminStatus["settings"]["desktop"];
 export function Settings({ s, refresh, onRestart }: { s: AdminStatus; refresh: () => Promise<void>; onRestart: () => void }) {
   const [port, setPort] = useState(String(s.settings.port));
   const [notice, setNotice] = useState<{ text: string; restart?: boolean; error?: boolean } | null>(null);
-  const [confirm, setConfirm] = useState<null | "reset" | "forget" | "history">(null);
+  const [confirm, setConfirm] = useState<null | "reset" | "history">(null);
   const [advanced, setAdvanced] = useState(false);
   const [logs, setLogs] = useState<string[] | null>(null);
 
@@ -37,7 +37,7 @@ export function Settings({ s, refresh, onRestart }: { s: AdminStatus; refresh: (
       {notice && (
         <div className={`note ${notice.error ? "bad" : "info"}`}>
           <span>{notice.text}</span>
-          {notice.restart && s.managed && (
+          {notice.restart && s.restartSupported && (
             <button className="btn small" onClick={onRestart}>
               Restart server
             </button>
@@ -109,24 +109,6 @@ export function Settings({ s, refresh, onRestart }: { s: AdminStatus; refresh: (
         </Row>
       </Section>
 
-      <Section title="YouTube Music Desktop">
-        <Row
-          title="Permission"
-          hint={s.hasToken ? "YTM Remote is allowed to control YouTube Music Desktop." : "Not allowed yet. Use Overview to set it up."}
-        >
-          <div className="btn-row">
-            <button className="btn" onClick={() => void post("/api/admin/authorize").then(refresh)}>
-              Ask again
-            </button>
-            {s.hasToken && (
-              <button className="btn danger-ghost" onClick={() => setConfirm("forget")}>
-                Remove
-              </button>
-            )}
-          </div>
-        </Row>
-      </Section>
-
       <section className="card">
         <button className="disclosure" aria-expanded={advanced} onClick={() => setAdvanced(a => !a)}>
           <span>Advanced</span> <ChevronDown size={18} className={advanced ? "rot" : ""} aria-hidden />
@@ -149,7 +131,7 @@ export function Settings({ s, refresh, onRestart }: { s: AdminStatus; refresh: (
                 </button>
               </form>
             </Row>
-            {s.managed && (
+            {s.restartSupported && (
               <Row title="Restart server" hint="Phones reconnect automatically.">
                 <button className="btn" onClick={onRestart}>
                   <RotateCcw size={16} aria-hidden /> Restart
@@ -168,21 +150,14 @@ export function Settings({ s, refresh, onRestart }: { s: AdminStatus; refresh: (
                   port {s.server.port} · {s.server.secure ? "HTTPS" : "HTTP (unencrypted, local network only)"} · up{" "}
                   {Math.round(s.diagnostics.uptimeSeconds / 60)} min
                 </dd>
-                <dt>Companion Server</dt>
-                <dd>
-                  {s.diagnostics.companionUrl} · {s.companion.companion}
-                  {s.companion.detail ? ` — ${s.companion.detail}` : ""}
-                </dd>
-                <dt>Queue editing</dt>
-                <dd>{s.companion.queueEditSupported === null ? "not checked yet" : s.companion.queueEditSupported ? "supported" : "not supported by this YTMDesktop version"}</dd>
+                <dt>YouTube Music</dt>
+                <dd>{s.player.detail ?? "Ready"}</dd>
                 <dt>Addresses</dt>
                 <dd>
                   {s.addresses.map(a => `${a.address} (${a.interfaceName}${a.category ? `, ${a.category}` : ""})`).join(", ") || "none"}
                   <br />
                   {s.mdnsUrl} (name-based, may not work on every network)
                 </dd>
-                <dt>Token storage</dt>
-                <dd>{s.diagnostics.secretStore}</dd>
                 <dt>Data</dt>
                 <dd className="path">{s.diagnostics.dataDir}</dd>
                 <dt>Logs</dt>
@@ -207,7 +182,7 @@ export function Settings({ s, refresh, onRestart }: { s: AdminStatus; refresh: (
               </div>
               {logs && <pre className="log">{logs.slice(-80).join("\n") || "The log is empty."}</pre>}
             </div>
-            <Row title="Reset settings" hint="Restores default settings and turns off Start with Windows. Devices and permission are kept.">
+            <Row title="Reset settings" hint="Restores default settings and turns off Start with Windows. Paired phones and your Google sign-in are kept.">
               <button className="btn danger-ghost" onClick={() => setConfirm("reset")}>
                 Reset…
               </button>
@@ -219,7 +194,7 @@ export function Settings({ s, refresh, onRestart }: { s: AdminStatus; refresh: (
       <Confirm
         open={confirm === "reset"}
         title="Reset all settings?"
-        body="Settings go back to their defaults. Paired devices and the YouTube Music Desktop permission are not changed."
+        body="Settings go back to their defaults. Your paired phones and Google sign-in are kept."
         confirmLabel="Reset"
         danger
         onCancel={() => setConfirm(null)}
@@ -232,18 +207,6 @@ export function Settings({ s, refresh, onRestart }: { s: AdminStatus; refresh: (
           }
           setNotice(r.data.restartRequired ? { text: "Settings reset. Restart the server to apply all defaults.", restart: true } : { text: "Settings reset." });
           await refresh();
-        }}
-      />
-      <Confirm
-        open={confirm === "forget"}
-        title="Remove the permission?"
-        body="Phones stop controlling YouTube Music until you allow YTM Remote again in YouTube Music Desktop."
-        confirmLabel="Remove"
-        danger
-        onCancel={() => setConfirm(null)}
-        onConfirm={() => {
-          setConfirm(null);
-          void post("/api/admin/forget-token").then(refresh);
         }}
       />
       <Confirm

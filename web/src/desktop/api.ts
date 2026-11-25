@@ -21,7 +21,7 @@ export async function del(path: string): Promise<boolean> {
   }
 }
 
-/** Polls /api/admin/status. Faster while something is in progress (authorization, pairing). */
+/** Polls /api/admin/status. Faster while something is in progress (phone pairing). */
 export function useStatus(): { status: AdminStatus | null; offline: boolean; refresh: () => Promise<void> } {
   const [status, setStatus] = useState<AdminStatus | null>(null);
   const [offline, setOffline] = useState(false);
@@ -42,7 +42,7 @@ export function useStatus(): { status: AdminStatus | null; offline: boolean; ref
     }
   }, []);
 
-  const fast = !!status && (status.auth.phase === "requesting_code" || status.auth.phase === "waiting_approval" || status.pairingRequests.length > 0);
+  const fast = !!status?.pairingRequests.length;
   useEffect(() => {
     const first = setTimeout(() => void refresh(), 0);
     const id = setInterval(() => {

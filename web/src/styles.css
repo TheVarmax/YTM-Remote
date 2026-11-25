@@ -306,7 +306,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 .player {
   position: absolute; inset: 0; overflow: hidden; overflow: clip;
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
   color: #fff;
   padding: var(--safe-t) max(18px, var(--safe-r)) calc(var(--safe-b) + 10px) max(18px, var(--safe-l));
 }
@@ -322,13 +322,15 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .player-art { inline-size: min(100cqw, 100cqh, 520px); aspect-ratio: 1; }
 .player-buffering { position: absolute; inset: 0; display: grid; place-items: center; }
 .player-buffering svg { width: 42px; height: 42px; }
-.player-body { display: flex; flex-direction: column; gap: 10px; padding-block-start: 12px; max-inline-size: 560px; inline-size: 100%; margin-inline: auto; }
+.player-body { display: flex; flex-direction: column; gap: 10px; padding-block-start: 12px; min-inline-size: 0; max-inline-size: 560px; inline-size: 100%; margin-inline: auto; }
 .player-title { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .player-meta { animation: meta-in 280ms var(--ease) both; }
 @keyframes meta-in { from { opacity: 0; transform: translateX(14px); } }
 .player-album-link { color: inherit; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.3); text-underline-offset: 3px; }
 .player-album-link:active { opacity: 0.6; }
-.player-artist { margin: 4px 0 0; font-size: 16px; color: rgb(255 255 255 / 0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-artist { display: flex; align-items: baseline; gap: 5px; margin: 4px 0 0; font-size: 16px; color: rgb(255 255 255 / 0.72); }
+.player-artist-text { min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start; }
+.player-artist-text:first-child:not(:only-child) { max-inline-size: 52%; flex: 0 0 auto; }
 .player-hint { margin: 5px 0 0; font-size: 13px; color: #ffd28a; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .album-frame { inset-block-end: var(--dock-size); }
@@ -413,6 +415,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .volume-row { display: flex; align-items: center; gap: 6px; }
 .vol-range { --slider-fill-color: rgb(255 255 255 / 0.85); }
 .vol-value { inline-size: 28px; text-align: end; font-size: 12px; color: rgb(255 255 255 / 0.6); font-variant-numeric: tabular-nums; }
+.volume-row .range { min-inline-size: 0; }
 
 /* queue panel */
 .queue-panel {

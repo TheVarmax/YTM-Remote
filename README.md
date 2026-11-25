@@ -1,78 +1,71 @@
 # YTM Remote
 
-Control [YouTube Music Desktop](https://github.com/ytmdesktop/ytmdesktop) from an iPhone or Android phone on your home network. Music plays on your Windows PC.
+YouTube Music for Windows with a phone remote for iPhone and Android. Your PC plays the music. Your phone controls it over your local network.
 
-- Play or pause, skip tracks, seek, and adjust playback volume.
-- Browse your queue, playlists, and listening history. Available queue actions depend on your version of YouTube Music Desktop.
-- Pair your phone with a QR code and manage device access from the PC.
-- Keep YTM Remote running in the Windows tray and optionally launch it at sign-in.
+The app has two tabs. Use **YouTube Music** to sign in and play music on the PC. Use **Control centre** to pair phones, manage their access, and change settings.
+
+From the phone you can play, pause, skip, seek, adjust volume, shuffle, repeat, and like tracks. You can also edit the queue, browse your listening history, and open saved playlists, including **Liked Music** and private playlists in your library.
 
 ## Install on Windows
 
-Run `YTM-Remote-2.0.0-Setup-x64.exe`, then open **YTM Remote** from the Start menu. This internal test build supports Windows 10 version 1903 or later and Windows 11 on x64 PCs.
+Run `YTM-Remote-2.1.0-Setup-x64.exe` and open **YTM Remote** from the Start menu. This private build supports Windows 10 version 2004 or later and Windows 11 on x64 PCs.
 
-YTM Remote requires .NET Framework 4.8 or later and Microsoft Edge WebView2. Setup can download WebView2 and offers to install YouTube Music Desktop 2.1.0 if either component is missing. The installer bundles Node.js.
-
-To update, run Setup again. To uninstall, use **Settings → Apps**. Both keep your settings and paired devices. For a portable build, keep the entire `release/YTMRemote` folder together and run **YTM Remote.exe** from it.
+The installer updates an existing YTM Remote installation in place and keeps your settings and paired phones. For a portable build, keep the full `release/YTMRemote` folder together and run **YTM Remote.exe** from it.
 
 ## Connect your phone
 
-1. In YouTube Music Desktop, go to **Settings → Integrations** and turn on **Companion server** and **Enable companion authorization**.
-2. In YTM Remote, open **Overview** and click **Ask for permission**. Check that the codes match, then click **Allow** in YouTube Music Desktop.
-3. Connect your phone and PC to the same network. Scan the QR code in **Overview**, or choose **Copy phone address** from the Windows tray.
-4. Open the address on your phone, name the device, and send a pairing request. Compare the pairing codes and approve the request on the PC. You can revoke access later from **Devices**.
+1. Open the **YouTube Music** tab and sign in to your Google account there.
+2. Connect your PC and phone to the same network. Open **Control centre** → **Overview**, then scan the QR code or open the address shown there.
+3. Name the phone and send a pairing request. Compare the code on both screens and approve the request on the PC. You can revoke access under **Devices**.
 
-### Add a Home Screen icon
+Keep YTM Remote running while you use the phone. You can hide it in the Windows tray and enable **Start with Windows** in **Settings**.
 
-The remote works in Safari on iPhone and Chrome on Android. You can use it in the browser or open it from your Home Screen.
+### Add to the Home Screen
 
-- On **iPhone**, use **Share → Add to Home Screen** in Safari. If the Home Screen app asks you to pair again, approve the request on the PC.
-- On **Android**, use **Menu → Install and create shortcut** in Chrome (or **Add to Home screen** on older versions). Choose **Install** when offered, or **Create shortcut** to open the remote in Chrome. An HTTP address on your home network still works as a browser shortcut.
+- **iPhone**. Open the remote in Safari and use **Share** → **Add to Home Screen**. If the Home Screen app asks to pair, approve it on the PC.
+- **Android**. Open the remote in Chrome and use **Add to Home screen**. Choose **Install** if offered or **Create shortcut** to open the remote in Chrome.
 
-### Music search
+### Library and search
 
-Search covers your queue, playlists, and listening history by default. To search the YouTube Music catalog, enable **Music search** under **Settings → Phones** on the PC. Catalog search is experimental and uses an unofficial public endpoint without Google sign-in or account cookies. For supported albums and playlists, you can select a track or use **Play** to start the collection.
+Open **Library** to see playlists from the account signed in on the PC. Tap a playlist to browse tracks, then tap a track or use **Play** to start the playlist. Saved playlists and albums use the session in the **YouTube Music** tab.
+
+The **Search** tab searches your queue, playlists, and local history. To also search the YouTube Music catalog, enable **Music search** under **Settings** → **Phones** on the PC. This optional feature uses an unofficial public endpoint. Library browsing works with the switch off.
 
 ## Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
-| The QR link won't open | Make sure both devices are on the same trusted network. Guest Wi-Fi and VPNs can block access. Scan the current QR code after a change of network, address, or port. |
-| Windows Firewall blocks the phone | In the tray, choose **Allow phone access through Windows Firewall** and approve the Windows prompt. The rule covers the bridge's active TCP port on private networks and the local subnet. |
-| YouTube Music Desktop appears offline | Open YouTube Music Desktop and check that its Companion server is enabled. YTM Remote reconnects automatically. |
-| Playback stays at 0:00 after launch | In YouTube Music Desktop 2.1.0, disable **Continue where you left off** under **Settings → Playback**, then fully restart it. This can happen when **Pause on application launch** is also enabled. |
+| The QR link won't open | Check that both devices are on the same network. Guest Wi-Fi and VPNs may block access. Scan the current QR code after switching networks. |
+| Windows Firewall blocks the phone | In the Windows prompt, allow **YTM Remote** on your private network. Check that Windows marks your home network as **Private**. |
+| The phone asks you to sign in | Sign in in the **YouTube Music** tab on the PC and wait for the page to load. |
+| Library tracks fail to load | Check that the playlist opens in the **YouTube Music** tab, then tap **Try again** on the phone. |
 
-The default port is `8765`. If it is busy, the bridge tries the next nine ports. The QR code shows the active address. Choose the network adapter in **Settings → Phones** or change the port in **Settings → Advanced**.
+The default port is `8765`. If it is busy, the app tries the next nine ports. The QR code always shows the active address. Choose a network adapter under **Settings** → **Phones** or change the port under **Settings** → **Advanced**.
 
-Phone access uses HTTP by default, so use a trusted local network. Settings, listening history, paired devices, and the DPAPI-protected Companion token live under `%APPDATA%\YTMRemote`. Logs and WebView2 data live under `%LOCALAPPDATA%\YTMRemote`.
-
-Some personal playlist tracks and artwork may be unavailable through Companion. The phone's lock-screen media controls may be unavailable because the PC plays the audio.
+Phone access uses HTTP by default. Use it on a trusted local network. Settings, paired devices, and listening history live under `%APPDATA%\YTMRemote`. Logs and the browser profile for your Google session live under `%LOCALAPPDATA%\YTMRemote`. The app uses that session through the embedded page without reading or exporting your Google credentials or cookies.
 
 ## Develop and build
 
-Use Node.js 24 LTS x64, npm 11, PowerShell 7, and the .NET SDK with .NET Framework 4.8 reference assemblies. Building the installer also requires [Inno Setup 7](https://jrsoftware.org/ishelp/). Set `YTMR_ISCC` to the path to `ISCC.exe` if it is installed outside the default locations.
+Use Node.js 24 LTS x64, npm 11, PowerShell 7, and Inno Setup 7 for the installer. If Inno Setup is installed elsewhere, set `YTMR_ISCC` to the path to `ISCC.exe`.
 
 ```powershell
 npm ci
-npm run dev
+npm run app
 ```
 
-Open `http://127.0.0.1:5173` for the phone UI or `http://127.0.0.1:5173/desktop.html` for the desktop UI. WebStorm run configurations are in `.run/`, and local settings are described in `.env.example`.
+The development app uses its own browser profile. Sign in in its **YouTube Music** tab to try account features. For development settings, see `.env.example`. The WebStorm run configurations are in `.run/`.
 
 | Command | Result |
 | --- | --- |
-| `npm run check` | Check types, lint, and run any local tests |
-| `npm run build` | Build the frontend and bridge |
-| `npm run package` | Run checks and build the portable app in `release/YTMRemote` |
-| `npm run installer` | Build `release/YTM-Remote-2.0.0-Setup-x64.exe` and its SHA-256 checksum |
+| `npm run app` or `npm run dev` | Build and run the Electron app with its phone server |
+| `npm run build` | Build the web UI and the Electron main process |
+| `npm run check` | Check types and lint, then run local tests |
+| `npm run package` | Build the portable app in `release/YTMRemote` |
+| `npm run installer` | Build the Windows installer and its SHA-256 checksum in `release/` |
 
-Builds are unsigned by default. To sign a build, set `YTMR_SIGN_CERT_SHA1` to your code-signing certificate's thumbprint. Set `YTMR_SIGNTOOL` to the Windows SDK's SignTool path if needed.
+Builds are unsigned by default. To sign locally, set `YTMR_SIGN_CERT_SHA1` to your code-signing certificate thumbprint and set `YTMR_SIGNTOOL` if SignTool is outside your PATH.
 
-Tests and the Companion simulator are kept in local checkouts. If you have the local test files, use `npm run dev:mock` for the simulator. To smoke-test a portable build, quit YTM Remote from the tray and run `pwsh -NoProfile -File test/production.ps1` in a Windows desktop session. Add `-LiveCompanion` to verify the real Companion connection with the existing encrypted token and `-RequireDashboard` to verify the desktop UI.
-
-### Project layout
-
-- `web/` contains the phone and desktop interfaces.
-- `src/server/` handles Companion, phone pairing, and live player updates.
-- `desktop/YtmRemote.Shell/` contains the WinForms and WebView2 app, including the tray and bridge supervisor.
-- `scripts/windows/` packages the bridge, the Windows app, and the installer.
+- `src/electron/` owns the Windows window, the embedded page and player adapter, and the tray.
+- `src/server/` runs in Electron and handles phone pairing, live updates, library parsing, and local history.
+- `web/` contains the mobile remote and the **Control centre**.
+- `scripts/windows/` builds the portable app and the installer.

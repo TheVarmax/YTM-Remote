@@ -1,7 +1,7 @@
 {
   "name": "YTM Remote",
   "short_name": "YTM Remote",
-  "description": "Remote control for YouTube Music Desktop on your PC",
+  "description": "Phone remote for the built-in YouTube Music player on your PC",
   "id": "/",
   "start_url": "/",
   "scope": "/",

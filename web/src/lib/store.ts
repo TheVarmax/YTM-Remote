@@ -24,7 +24,7 @@ export interface AppState {
   conn: Conn;
   status: BridgeStatus | null;
   player: PlayerSnapshot | null;
-  /** performance.now() when `player` arrived on this phone (for progress interpolation). */
+  /** Position sample time on the phone's monotonic clock. */
   playerAt: number;
   playlists: PlaylistsSnapshot;
   history: HistoryEntry[];
@@ -65,33 +65,18 @@ export const getState = () => state;
 
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 let socket: ClientSocket | null = null;
-let carriedProgress: { value: number; until: number } | null = null;
-
-function playerPatch(player: PlayerSnapshot | null): Pick<AppState, "player" | "playerAt"> {
-  const previous = state.player;
-  const now = performance.now();
-  if (carriedProgress && now >= carriedProgress.until) carriedProgress = null;
-  if (!player?.video) {
-    carriedProgress = null;
-  } else if (previous?.video?.videoId !== player.video.videoId) {
-    // Companion can publish the new video ID one event before it resets the position.
-    const previousProgress = carriedProgress?.value ?? previous?.progress ?? 0;
-    carriedProgress = previousProgress > 2 && player.progress === previousProgress
-      ? { value: previousProgress, until: now + 1500 }
-      : null;
-  } else if (player.progress !== carriedProgress?.value) {
-    carriedProgress = null;
-  }
-  return {
-    player: player && carriedProgress !== null ? { ...player, progress: 0 } : player,
-    playerAt: now,
-  };
+function playerPatch(player: PlayerSnapshot | null, serverTime?: number): Pick<AppState, "player" | "playerAt"> {
+  // Both server timestamps use the PC clock. The phone's system clock can differ.
+  const age = player && serverTime !== undefined && player.trackState === "playing" && !player.adPlaying
+    ? Math.max(0, Math.min(2000, serverTime - player.receivedAt))
+    : 0;
+  return { player, playerAt: performance.now() - age };
 }
 
 function applyHello(h: HelloPayload): void {
   set({
     status: h.status,
-    ...playerPatch(h.state),
+    ...playerPatch(h.state, h.serverTime),
     playlists: h.playlists,
     history: h.history,
     features: h.features,
@@ -114,7 +99,7 @@ function connectSocket(): void {
   s.on("connect", () => set({ conn: "connected" }));
   s.on("hello", applyHello);
   s.on("status", status => set({ status }));
-  s.on("state", player => set(playerPatch(player)));
+  s.on("state", (player, serverTime) => set(playerPatch(player, serverTime)));
   s.on("playlists", playlists => set({ playlists }));
   s.on("history", history => set({ history }));
   s.on("features", features => set({ features }));
@@ -215,7 +200,7 @@ export async function browseAlbum(albumId: string): Promise<AlbumResult> {
   const s = socket;
   if (!s?.connected) return { ok: false, message: "Not connected to the PC" };
   try {
-    return await s.timeout(12000).emitWithAck("browseAlbum", albumId);
+    return await s.timeout(15000).emitWithAck("browseAlbum", albumId);
   } catch {
     return { ok: false, message: "No answer from the PC" };
   }
@@ -225,7 +210,7 @@ export async function browsePlaylist(playlistId: string): Promise<AlbumResult> {
   const s = socket;
   if (!s?.connected) return { ok: false, message: "Not connected to the PC" };
   try {
-    return await s.timeout(12000).emitWithAck("browsePlaylist", playlistId);
+    return await s.timeout(15000).emitWithAck("browsePlaylist", playlistId);
   } catch {
     return { ok: false, message: "No answer from the PC" };
   }
@@ -252,21 +237,21 @@ function randomId(): string {
  */
 export async function send(command: ClientCommand): Promise<CommandResult> {
   const s = socket;
-  if (!s || !s.connected) return { ok: false, error: "companion_offline", message: "Not connected to the PC" };
+  if (!s || !s.connected) return { ok: false, error: "player_unavailable", message: "Not connected to the PC" };
   try {
     return await s.timeout(6000).emitWithAck("command", { id: randomId(), command });
   } catch {
-    return { ok: false, error: "companion_offline", message: "No answer from the PC" };
+    return { ok: false, error: "player_unavailable", message: "No answer from the PC" };
   }
 }
 
 export async function refreshPlaylists(): Promise<CommandResult> {
   const s = socket;
-  if (!s || !s.connected) return { ok: false, error: "companion_offline", message: "Not connected to the PC" };
+  if (!s || !s.connected) return { ok: false, error: "player_unavailable", message: "Not connected to the PC" };
   try {
     return await s.timeout(25000).emitWithAck("refreshPlaylists");
   } catch {
-    return { ok: false, error: "companion_offline", message: "No answer from the PC" };
+    return { ok: false, error: "player_unavailable", message: "No answer from the PC" };
   }
 }
 
@@ -319,7 +304,7 @@ export function startApp(): void {
 export function currentProgress(s: AppState, now = performance.now()): number {
   const p = s.player;
   if (!p) return 0;
-  const live = s.conn === "connected" && s.status?.companion === "connected";
+  const live = s.conn === "connected" && s.status?.phase === "ready";
   let t = p.progress;
   if (live && p.trackState === "playing" && !p.adPlaying) t += (now - s.playerAt) / 1000;
   const d = p.video?.durationSeconds ?? 0;

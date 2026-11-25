@@ -137,7 +137,7 @@ export function Home() {
       {nothing && !h.stale && (
         <div className="empty-big">
           <p className="empty-title">Nothing here yet</p>
-          <p>Play something in YouTube Music Desktop, open Library or search for music.</p>
+          <p>Play something in YouTube Music on your PC, open Library or search for music.</p>
           <button className="btn primary" onClick={() => setTab("search")}>
             Search
           </button>

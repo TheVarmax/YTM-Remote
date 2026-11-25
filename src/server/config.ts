@@ -5,8 +5,6 @@ import { readJsonFile, writeJsonFile } from "./util/jsonFile";
 export const ConfigSchema = z.object({
   /** Port of the Remote Bridge (mobile UI + admin page). */
   port: z.number().int().min(1024).max(65535).default(8765),
-  /** Companion Server base URL. IPv4 loopback avoids localhost → ::1 issues on Windows. */
-  companionUrl: z.string().url().default("http://127.0.0.1:9863"),
   /** Additional Host names allowed for the mobile UI (e.g. a DNS name from your router). */
   extraHosts: z.array(z.string().min(1).max(253)).default([]),
   /** Optional HTTPS. Paths to PEM files trusted by the phone's browser (see README). */
@@ -16,7 +14,7 @@ export const ConfigSchema = z.object({
   preferredAddress: z.ipv4().nullable().default(null),
   /** Music search through YouTube Music's public (unofficial) web endpoint. Off until the user enables it. */
   searchEnabled: z.boolean().default(false),
-  /** Desktop app preferences (read by the Windows shell through /api/admin/status). */
+  /** Desktop app preferences (used by the Electron window and control centre). */
   desktop: z
     .object({
       startMinimized: z.boolean().default(true),
@@ -75,7 +73,6 @@ export function saveConfig(dir: string, config: Config): void {
 export function applyEnvOverrides(config: Config, env: NodeJS.ProcessEnv = process.env): Config {
   const patch: Record<string, unknown> = {};
   if (env.YTMR_PORT) patch.port = Number(env.YTMR_PORT);
-  if (env.YTMR_COMPANION_URL) patch.companionUrl = env.YTMR_COMPANION_URL;
   if (env.YTMR_LOG_LEVEL) patch.logLevel = env.YTMR_LOG_LEVEL;
   if (env.YTMR_EXTRA_HOSTS) patch.extraHosts = env.YTMR_EXTRA_HOSTS.split(",").map(h => h.trim()).filter(Boolean);
   if (Object.keys(patch).length === 0) return config;

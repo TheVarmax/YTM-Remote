@@ -14,16 +14,6 @@ export function SettingsSheet() {
   const h = health(app);
   const theme = useTheme();
   const [confirmUnpair, setConfirmUnpair] = useState(false);
-  const companion: Record<string, string> = {
-    connected: "Connected",
-    offline: "Not running on the PC",
-    auth_required: "Waiting for permission on the PC",
-    authorizing: "Waiting for permission on the PC",
-    reconnecting: "Reconnecting",
-    connecting: "Connecting",
-    starting: "Starting",
-  };
-
   return (
     <Sheet label="Settings" className="settings-sheet" head={<h2 className="sheet-heading">Settings</h2>}>
 
@@ -49,7 +39,7 @@ export function SettingsSheet() {
           <dt>YouTube Music</dt>
           <dd>
             <span className={`conn-dot inline ${h.tone}`} />
-            {companion[app.status?.companion ?? "connecting"] ?? "Unknown"}
+            {h.label}
           </dd>
           <dt>This device</dt>
           <dd>{app.deviceName ?? "—"}</dd>
@@ -95,7 +85,7 @@ export function LinkSheet() {
   const h = health(app);
   const [link, setLink] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const queueEdit = app.status?.queueEditSupported !== false && !!app.player?.queue;
+  const queueEdit = !h.stale && !!app.player?.queue?.entries.length;
 
   const go = async (mode: "play" | "next" | "end") => {
     const parsed = parseYouTubeLink(link);

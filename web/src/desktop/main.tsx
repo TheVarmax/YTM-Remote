@@ -101,7 +101,7 @@ function App() {
           </div>
         ))}
 
-        {page === "overview" && <Overview s={s} refresh={refresh} />}
+        {page === "overview" && <Overview s={s} />}
         {page === "devices" && <Devices s={s} refresh={refresh} />}
         {page === "settings" && <Settings s={s} refresh={refresh} onRestart={() => void restart()} />}
         {page === "about" && <About s={s} />}
@@ -138,17 +138,15 @@ function About({ s }: { s: AdminStatus }) {
         <div>
           <h2>YTM Remote</h2>
           <p className="muted">Version {s.version}</p>
-          <p>Control YouTube Music Desktop on this PC from your phone over your home network. Music keeps playing on the PC.</p>
+          <p>Play YouTube Music in YTM Remote on this PC and control it from your phone over your home network.</p>
           <dl className="about-list">
             <dt>Developer</dt>
             <dd>Varmax</dd>
             <dt>License</dt>
             <dd>Not published yet — internal test build. Third-party licenses are listed in THIRD_PARTY_LICENSES.txt in the install folder.</dd>
-            <dt>Works with</dt>
-            <dd>YouTube Music Desktop App (YTMDesktop) 2.x through its official Companion API.</dd>
           </dl>
           <p className="muted small">
-            YTM Remote is an independent project and is not affiliated with Google, YouTube or the YTMDesktop project.
+            YTM Remote is an independent project and is not affiliated with Google or YouTube.
           </p>
         </div>
       </section>

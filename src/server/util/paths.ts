@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
 
-/** Directory for persistent data (config, devices, encrypted Companion token). */
+/** Directory for persistent data (config, paired devices, listening history). */
 export function dataDir(): string {
   if (process.env.YTMR_DATA_DIR) return process.env.YTMR_DATA_DIR;
   const base = process.env.APPDATA ?? path.join(os.homedir(), ".config");

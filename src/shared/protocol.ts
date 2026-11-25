@@ -12,7 +12,7 @@ export interface NowPlaying {
   title: string;
   author: string;
   album: string | null;
-  /** YouTube Music album page of the track (browseId "MPRE…"), when YTMDesktop knows it. */
+  /** YouTube Music album page of the track (browseId "MPRE…"), when the page provides it. */
   albumId: string | null;
   durationSeconds: number;
   /** Large artwork URL (null when YTM has not provided thumbnails yet). */
@@ -24,7 +24,7 @@ export interface NowPlaying {
 }
 
 export interface QueueEntry {
-  /** Index accepted by Companion `playQueueIndex` (items first, then automixItems). */
+  /** Index accepted by `playQueueIndex` (items first, then automixItems). */
   index: number;
   source: "items" | "automix";
   /** Index inside its own source array (used by queueRemove / queueMove for `items`). */
@@ -49,36 +49,24 @@ export interface QueueSnapshot {
 
 export interface PlayerSnapshot {
   trackState: TrackState;
-  /** Seconds, as reported by YTMDesktop at `receivedAt`. */
+  /** Seconds, as reported by the player at `receivedAt`. */
   progress: number;
   volume: number;
   muted: boolean;
   adPlaying: boolean;
   repeatMode: RepeatMode;
-  /** null when this YTMDesktop version does not report it. */
+  /** null when the page does not report it. */
   shuffleEnabled: boolean | null;
   video: NowPlaying | null;
   playlistId: string | null;
   queue: QueueSnapshot | null;
-  /** Bridge clock (epoch ms) when this snapshot was received from YTMDesktop. */
+  /** Bridge clock (epoch ms) when this snapshot was received from the page. */
   receivedAt: number;
 }
 
-export type CompanionStatus =
-  | "starting"
-  | "connecting"
-  | "connected"
-  | "reconnecting"
-  | "offline"
-  | "auth_required"
-  | "authorizing";
-
 export interface BridgeStatus {
-  companion: CompanionStatus;
-  /** Human readable detail for the current status (never contains secrets). */
+  phase: "loading" | "ready" | "sign_in_required";
   detail: string | null;
-  /** null = unknown yet; false = YTMDesktop rejected queue editing commands (older than 2.1.0). */
-  queueEditSupported: boolean | null;
 }
 
 export interface Playlist {
@@ -132,9 +120,9 @@ export type CommandErrorCode =
   | "superseded"
   | "rate_limited"
   | "unsupported"
-  | "companion_offline"
+  | "player_unavailable"
   | "auth_required"
-  | "companion_error"
+  | "player_error"
   | "duplicate";
 
 export type CommandResult = { ok: true } | { ok: false; error: CommandErrorCode; message: string };
@@ -207,7 +195,7 @@ export interface HelloPayload {
 export interface ServerToClientEvents {
   hello: (payload: HelloPayload) => void;
   status: (status: BridgeStatus) => void;
-  state: (state: PlayerSnapshot | null) => void;
+  state: (state: PlayerSnapshot | null, serverTime?: number) => void;
   playlists: (playlists: PlaylistsSnapshot) => void;
   history: (history: HistoryEntry[]) => void;
   features: (features: Features) => void;

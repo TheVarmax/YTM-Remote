@@ -1,14 +1,11 @@
 import type { BridgeStatus } from "./protocol";
 
-/** Shape of GET /api/admin/status, consumed by the desktop UI and the Windows shell. */
+/** Shape of GET /api/admin/status, consumed by the desktop UI in the Electron app. */
 export interface AdminStatus {
   version: string;
-  /** Started by the Windows app (YTM Remote.exe) rather than from a terminal/IDE. */
-  managed: boolean;
+  restartSupported: boolean;
   server: { port: number; secure: boolean; startedAt: number };
-  companion: BridgeStatus;
-  hasToken: boolean;
-  auth: { phase: "idle" | "requesting_code" | "waiting_approval" | "success" | "failed" | "cancelled"; code: string | null; message: string | null };
+  player: BridgeStatus;
   track: { title: string; author: string; artwork: string | null; playing: boolean } | null;
   phoneUrl: string | null;
   qrSvg: string | null;
@@ -42,8 +39,6 @@ export interface AdminStatus {
   diagnostics: {
     dataDir: string;
     logDir: string;
-    secretStore: string;
-    companionUrl: string;
     runtime: string;
     pid: number;
     uptimeSeconds: number;

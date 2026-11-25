@@ -38,12 +38,6 @@ export function registerAdminRoutes(app: FastifyInstance, opts: AppOptions, clie
     return svg;
   };
 
-  app.get("/api/admin/shell", async () => ({
-    pid: process.pid,
-    companion: bridge.status.companion,
-    phoneUrl: phoneAddress(preferredLan()),
-    desktop: opts.getConfig().desktop,
-  }));
   app.get("/api/admin/status", async (): Promise<AdminStatus> => {
     const cfg = opts.getConfig();
     const runningPort = opts.config.port;
@@ -56,11 +50,9 @@ export function registerAdminRoutes(app: FastifyInstance, opts: AppOptions, clie
     const s = bridge.state;
     return {
       version: APP_VERSION,
-      managed: opts.appExe !== null,
+      restartSupported: opts.onRestart !== null,
       server: { port: runningPort, secure: opts.config.tls !== null, startedAt },
-      companion: bridge.status,
-      hasToken: bridge.hasToken,
-      auth: bridge.auth,
+      player: bridge.status,
       track: s?.video
         ? { title: s.video.title, author: s.video.author, artwork: s.video.artwork, playing: s.trackState === "playing" }
         : null,
@@ -96,27 +88,11 @@ export function registerAdminRoutes(app: FastifyInstance, opts: AppOptions, clie
       diagnostics: {
         dataDir: opts.dataDir,
         logDir: opts.logDir,
-        secretStore: opts.secretStoreKind,
-        companionUrl: opts.config.companionUrl,
         runtime: `Node.js ${process.version}`,
         pid: process.pid,
         uptimeSeconds: Math.round(process.uptime()),
       },
     };
-  });
-
-  // -- YTMDesktop authorization
-  app.post("/api/admin/authorize", async () => {
-    void bridge.authorize();
-    return { ok: true };
-  });
-  app.post("/api/admin/authorize/cancel", async () => {
-    bridge.cancelAuthorization();
-    return { ok: true };
-  });
-  app.post("/api/admin/forget-token", async () => {
-    await bridge.forgetToken();
-    return { ok: true };
   });
 
   // -- phones
@@ -176,10 +152,6 @@ export function registerAdminRoutes(app: FastifyInstance, opts: AppOptions, clie
   app.post("/api/admin/restart", async (_req, reply) => {
     if (!opts.onRestart) return reply.code(409).send({ error: "unavailable", message: "Restart is handled by the IDE in development" });
     setTimeout(opts.onRestart, 100);
-    return { ok: true };
-  });
-  app.post("/api/admin/shutdown", async () => {
-    setTimeout(opts.onShutdown, 100);
     return { ok: true };
   });
   app.post("/api/admin/open", async (req, reply) => {

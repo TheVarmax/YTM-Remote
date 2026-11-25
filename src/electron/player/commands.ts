@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { PLAYLIST_ID_RE, VIDEO_ID_RE, type CommandResult, type PlayerSnapshot } from "../../shared/protocol";
-import type { CommandBody } from "./rest";
+type CommandBody = { command: string; data?: unknown };
 
 /**
  * Allow-list of commands accepted from mobile clients. Anything else is rejected —
- * the bridge never proxies arbitrary requests to YTMDesktop.
+ * the bridge only sends known commands to the embedded player.
  */
 const index = z.number().int().min(0).max(10000);
 const videoId = z.string().regex(VIDEO_ID_RE);
@@ -47,13 +47,10 @@ export const CommandEnvelopeSchema = z.object({
   command: ClientCommandSchema,
 });
 
-export type ValidCommand = z.infer<typeof ClientCommandSchema>;
-
-/** Commands that need YTMDesktop 2.1.0+ (queue editing). */
-export const QUEUE_EDIT_COMMANDS = new Set(["queueAdd", "queueRemove", "queueMove"]);
+type ValidCommand = z.infer<typeof ClientCommandSchema>;
 
 export type Translation =
-  | { ok: true; body: CommandBody; coalesceKey: string | null }
+  | { ok: true; body: CommandBody }
   | { ok: false; result: Extract<CommandResult, { ok: false }> };
 
 const stale = (): Translation => ({
@@ -63,48 +60,48 @@ const stale = (): Translation => ({
 const invalid = (message: string): Translation => ({ ok: false, result: { ok: false, error: "invalid", message } });
 
 /**
- * Turn a validated client command into a Companion API request body,
+ * Turn a validated client command into a page adapter command,
  * checking queue indices against the *current* state so stale indices are never sent.
  */
 export function translateCommand(cmd: ValidCommand, state: PlayerSnapshot | null): Translation {
   switch (cmd.type) {
     case "setVolume":
-      return { ok: true, body: { command: "setVolume", data: Math.round(cmd.value) }, coalesceKey: "setVolume" };
+      return { ok: true, body: { command: "setVolume", data: Math.round(cmd.value) } };
     case "seekTo": {
       const duration = state?.video?.durationSeconds ?? 0;
       if (state?.video?.isLive) return invalid("Cannot seek in a live stream");
       if (state?.adPlaying) return invalid("Cannot seek during an ad");
       const seconds = duration > 0 ? Math.min(cmd.seconds, duration) : cmd.seconds;
-      return { ok: true, body: { command: "seekTo", data: Math.round(seconds * 10) / 10 }, coalesceKey: "seekTo" };
+      return { ok: true, body: { command: "seekTo", data: Math.round(seconds * 10) / 10 } };
     }
     case "repeatMode":
-      return { ok: true, body: { command: "repeatMode", data: cmd.mode }, coalesceKey: null };
+      return { ok: true, body: { command: "repeatMode", data: cmd.mode } };
     case "playQueueIndex": {
       const entry = state?.queue?.entries.find(e => e.index === cmd.index);
       if (!entry || entry.videoId !== cmd.videoId) return stale();
-      return { ok: true, body: { command: "playQueueIndex", data: cmd.index }, coalesceKey: null };
+      return { ok: true, body: { command: "playQueueIndex", data: { index: cmd.index, videoId: cmd.videoId } } };
     }
     case "queueRemove": {
       const entry = state?.queue?.entries.find(e => e.source === "items" && e.sourceIndex === cmd.index);
       if (!entry || entry.videoId !== cmd.videoId) return stale();
-      return { ok: true, body: { command: "queueRemove", data: cmd.index }, coalesceKey: null };
+      return { ok: true, body: { command: "queueRemove", data: { index: cmd.index, videoId: cmd.videoId } } };
     }
     case "queueMove": {
       const q = state?.queue;
       const entry = q?.entries.find(e => e.source === "items" && e.sourceIndex === cmd.fromIndex);
       if (!q || !entry || entry.videoId !== cmd.videoId || cmd.toIndex >= q.itemsLength) return stale();
       if (cmd.fromIndex === cmd.toIndex) return invalid("Nothing to move");
-      return { ok: true, body: { command: "queueMove", data: { fromIndex: cmd.fromIndex, toIndex: cmd.toIndex } }, coalesceKey: null };
+      return { ok: true, body: { command: "queueMove", data: { fromIndex: cmd.fromIndex, toIndex: cmd.toIndex, videoId: cmd.videoId } } };
     }
     case "changeVideo": {
       if (!cmd.videoId && !cmd.playlistId) return invalid("videoId or playlistId is required");
       const data: Record<string, string> = {};
       if (cmd.videoId) data.videoId = cmd.videoId;
       if (cmd.playlistId) data.playlistId = cmd.playlistId;
-      return { ok: true, body: { command: "changeVideo", data }, coalesceKey: null };
+      return { ok: true, body: { command: "changeVideo", data } };
     }
     case "queueAdd": {
-      // YTMDesktop requires exactly one of videoId / playlistId for queueAdd.
+      // queueAdd accepts one target.
       if (!!cmd.videoId === !!cmd.playlistId) return invalid("Provide either a track or a playlist");
       const q = state?.queue;
       if (!q) return invalid("There is no active queue to add to");
@@ -113,9 +110,9 @@ export function translateCommand(cmd: ValidCommand, state: PlayerSnapshot | null
       const data: Record<string, unknown> = { index: Math.min(at, q.itemsLength) };
       if (cmd.videoId) data.videoId = cmd.videoId;
       else data.playlistId = cmd.playlistId;
-      return { ok: true, body: { command: "queueAdd", data }, coalesceKey: null };
+      return { ok: true, body: { command: "queueAdd", data } };
     }
     default:
-      return { ok: true, body: { command: cmd.type }, coalesceKey: null };
+      return { ok: true, body: { command: cmd.type } };
   }
 }

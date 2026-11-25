@@ -1,9 +1,9 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Dev LAN (phone, rebuild on save)" type="js.build_tools.npm" folderName="Dev">
+  <configuration default="false" name="YTM Remote app (Electron)" type="js.build_tools.npm">
     <package-json value="$PROJECT_DIR$/package.json" />
     <command value="run" />
     <scripts>
-      <script value="dev:lan" />
+      <script value="app" />
     </scripts>
     <node-interpreter value="project" />
     <envs />

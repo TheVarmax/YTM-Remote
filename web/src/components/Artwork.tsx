@@ -47,7 +47,7 @@ export function Artwork(props: {
   );
 }
 
-/** Generated tile for playlists (the Companion API provides no playlist covers). */
+/** Generated tile for playlists. */
 export function PlaylistTile({ title, className }: { title: string; className?: string }) {
   let h = 0;
   for (let i = 0; i < title.length; i++) h = (h * 31 + title.charCodeAt(i)) % 360;

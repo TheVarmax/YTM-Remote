@@ -1,14 +1,15 @@
 import { Disc3, ListEnd, ListPlus, Play, Trash2 } from "lucide-react";
+import { health } from "../lib/health";
 import { useApp } from "../lib/store";
 import { run, toast } from "../lib/toast";
 import { closeLayer, openAlbum, type TrackTarget } from "../lib/ui";
 import { Artwork, PlaylistTile } from "./Artwork";
 import { Sheet } from "./Sheet";
 
-/** Context menu for a track, album, playlist or queue entry. Only actions the Companion API supports are shown. */
+/** Context menu for a track, album, playlist or queue entry. */
 export function TrackSheet({ target }: { target: TrackTarget }) {
   const app = useApp();
-  const queueEdit = app.status?.queueEditSupported !== false && !!app.player?.queue;
+  const queueEdit = !health(app).stale && !!app.player?.queue?.entries.length;
   const t = target;
   const playable = !!(t.videoId || t.playlistId);
 
@@ -82,7 +83,7 @@ export function TrackSheet({ target }: { target: TrackTarget }) {
         )}
       </div>
       {!queueEdit && !t.queue && playable && (
-        <p className="sheet-note">Adding to the queue needs YouTube Music Desktop 2.1 or newer and something playing.</p>
+        <p className="sheet-note">Start playing music to add tracks to the queue.</p>
       )}
     </Sheet>
   );

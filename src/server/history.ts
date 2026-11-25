@@ -19,7 +19,7 @@ export const HISTORY_LIMIT = 100;
 export const MIN_PLAY_SECONDS = 15;
 
 /**
- * Local play history (YTMDesktop's Companion API has none). Built only from real state updates,
+ * Local play history. Built only from real state updates,
  * stored next to the config, newest first, one entry per track (replaying moves it to the top).
  */
 export class HistoryStore extends EventEmitter<{ change: [HistoryEntry[]] }> {

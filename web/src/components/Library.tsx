@@ -86,7 +86,7 @@ export function Library() {
           {pl.loading && pl.items.length === 0 ? (
             <SkeletonRows count={5} />
           ) : playlists.length === 0 ? (
-            <p className="empty">{pl.items.length === 0 ? (pl.fetchedAt ? "No playlists in your account." : "Playlists load when YouTube Music Desktop is connected.") : "No playlist matches."}</p>
+            <p className="empty">{pl.items.length === 0 ? (pl.fetchedAt ? "No playlists in your account." : "Playlists load when YouTube Music is ready on your PC.") : "No playlist matches."}</p>
           ) : (
             <div className="rows">
               {playlists.map(p => {
@@ -108,7 +108,6 @@ export function Library() {
               })}
             </div>
           )}
-          {!app.features.search && <p className="footnote">Track lists of playlists and saved albums need Music search (turn it on in YTM Remote on your PC). Private playlists and Liked music can only be played.</p>}
         </>
       )}
 

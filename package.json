@@ -1,24 +1,19 @@
 {
   "name": "ytm-remote",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "Remote control for YouTube Music Desktop App (YTMDesktop) from a phone over the local network",
+  "description": "YouTube Music for Windows with a built-in phone remote over the local network",
   "type": "module",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "concurrently -k -n server,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:web\"",
-    "dev:server": "tsx watch --clear-screen=false --env-file-if-exists=.env src/server/main.ts",
-    "dev:web": "vite",
-    "dev:lan": "concurrently -k -n web-build,server -c magenta,cyan \"vite build --watch\" \"npm:dev:server\"",
-    "dev:mock": "npm run build && tsx scripts/dev-mock.ts",
-    "stop": "tsx --env-file-if-exists=.env src/server/main.ts --stop",
-    "build": "npm run typecheck && npm run build:web && npm run build:server",
+    "dev": "npm run app",
+    "build:app": "node scripts/build-electron.mjs",
+    "app": "npm run build:web && npm run build:app && electron .",
+    "build": "npm run typecheck && npm run build:web && npm run build:app",
     "build:web": "vite build",
-    "build:server": "pwsh.exe -NoProfile -File scripts/windows/Build.ps1 -Target Server",
-    "start": "node --env-file-if-exists=.env dist/server.cjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -39,18 +34,21 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electron/asar": "^4.3.4",
+    "@electron/fuses": "^2.1.3",
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.5",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "concurrently": "^10.0.7",
+    "electron": "^45.5.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
     "lucide-react": "^1.79.0",
+    "rcedit": "^5.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "^4.23.15",
@@ -58,5 +56,6 @@
     "typescript-eslint": "^8.74.0",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
-  }
+  },
+  "main": "dist/electron/main.cjs"
 }

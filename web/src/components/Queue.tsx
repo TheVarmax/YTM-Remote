@@ -27,7 +27,6 @@ export function Queue() {
   const h = health(app);
   const queue = app.player?.queue ?? null;
   const can = !h.stale;
-  const editable = can && app.status?.queueEditSupported !== false;
 
   const [drag, setDrag] = useState<Drag | null>(null);
   const [optimistic, setOptimistic] = useState<{ revision: string; order: string[] } | null>(null);
@@ -134,7 +133,7 @@ export function Queue() {
                 style={rowStyle(pos)}
                 dragging={drag?.from === pos}
                 handle={
-                  editable && items.length > 1 ? (
+                  can && items.length > 1 ? (
                     <span
                       className="q-handle"
                       aria-label={`Drag to move ${e.title}`}
@@ -175,7 +174,6 @@ export function Queue() {
             ))}
           </ol>
         )}
-        {app.status?.queueEditSupported === false && <p className="footnote center">Reordering needs YouTube Music Desktop 2.1 or newer.</p>}
       </div>
     </section>
   );

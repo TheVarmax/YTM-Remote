@@ -104,5 +104,5 @@ icoSizes.forEach((size, i) => {
   header.writeUInt32LE(offset, e + 12);
   offset += images[i].length;
 });
-fs.writeFileSync(path.resolve(import.meta.dirname, "../desktop/YtmRemote.Shell/app.ico"), Buffer.concat([header, ...images]));
+fs.writeFileSync(path.resolve(import.meta.dirname, "../build/app.ico"), Buffer.concat([header, ...images]));
 console.log("icons written to", OUT);

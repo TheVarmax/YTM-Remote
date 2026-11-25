@@ -5,7 +5,7 @@ import fastifyCookie from "@fastify/cookie";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { z } from "zod";
-import type { CompanionBridge } from "../companion/bridge";
+import type { PlayerBridge } from "../playerBridge";
 import type { Config, SettingsPatch } from "../config";
 import type { DeviceStore } from "../devices/deviceStore";
 import type { PairingManager } from "../devices/pairing";
@@ -29,7 +29,7 @@ import {
 
 export interface AppOptions {
   config: Config;
-  bridge: CompanionBridge;
+  bridge: PlayerBridge;
   devices: DeviceStore;
   pairing: PairingManager;
   history: HistoryStore;
@@ -37,20 +37,18 @@ export interface AppOptions {
   logger: Logger;
   /** Directory with the built web UI (index.html, desktop.html, assets/). */
   webRoot: string;
-  /** Secret used by the CLI (`--stop`) and the Windows shell to shut the bridge down. */
+  /** Secret used by the native control centre. */
   controlToken: string;
-  secretStoreKind: string;
   logDir: string;
   dataDir: string;
-  /** Path of "YTM Remote.exe" when started by the Windows shell (enables autostart / restart). */
+  /** Path of "YTM Remote.exe" when packaged (enables autostart). */
   appExe: string | null;
   /** Current settings (the bridge keeps them in memory; the file is the persisted copy). */
   getConfig: () => Config;
   /** Persist settings. Returns true when the change needs a restart (port). */
   updateSettings: (patch: SettingsPatch) => boolean;
   resetSettings: () => boolean;
-  onShutdown: () => void;
-  /** Ask the Windows shell to restart the server process (exit code 75). null when not managed. */
+  /** Restart the phone server. Null for a test host. */
   onRestart: (() => void) | null;
 }
 
@@ -105,7 +103,7 @@ export async function createApp(opts: AppOptions): Promise<BridgeApp> {
     return expected.length === received.length && timingSafeEqual(expected, received);
   };
   const canAccessDesktop = (req: FastifyRequest) =>
-    isAdminRequest(req) && (opts.appExe === null || hasControlToken(req));
+    isAdminRequest(req) && hasControlToken(req);
 
   // ---- security gate for every request -------------------------------------------------
   app.addHook("onRequest", async (req, reply) => {
@@ -117,7 +115,6 @@ export async function createApp(opts: AppOptions): Promise<BridgeApp> {
     if (!isAllowedInterface(req.socket.localAddress, opts.getConfig().preferredAddress)) {
       return reply.code(404).send({ error: "not_found" });
     }
-    const urlPath = req.url.split("?")[0]!;
     const route = req.routeOptions.url;
     if (
       route === "/admin" ||
@@ -127,9 +124,7 @@ export async function createApp(opts: AppOptions): Promise<BridgeApp> {
       if (!canAccessDesktop(req)) return reply.code(404).send({ error: "not_found" });
     }
     if (req.method !== "GET" && req.method !== "HEAD") {
-      const viaControlToken =
-        urlPath === "/api/admin/shutdown" && isAdminRequest(req) && hasControlToken(req);
-      if (!viaControlToken && !originMatchesHost(req.headers.origin, req.headers.host, secure)) {
+      if (!originMatchesHost(req.headers.origin, req.headers.host, secure)) {
         return reply.code(403).send({ error: "bad_origin" });
       }
       const ct = req.headers["content-type"] ?? "";

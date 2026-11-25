@@ -1,6 +1,5 @@
 import { execFile, spawn } from "node:child_process";
 import path from "node:path";
-import { hasWindowsHost, requestWindowsHost } from "./windowsHost";
 
 /** Small Windows integrations used by the desktop app. Every function is a no-op elsewhere. */
 
@@ -21,16 +20,23 @@ function run(file: string, args: string[]): Promise<{ code: number; stdout: stri
   });
 }
 
-/** Whether "Start with Windows" is on for this exe. null = not available (dev run, non-Windows). */
-export async function getAutostart(appExe: string | null): Promise<boolean | null> {
-  if (!appExe || !hasWindowsHost()) return null;
-  const result = await requestWindowsHost("startup-read");
-  return result === null ? null : result === "enabled";
+/** Startup integration supplied by a host that runs the bridge in-process (the Electron app). */
+export interface AutostartHost {
+  get(): Promise<boolean | null>;
+  set(enabled: boolean): Promise<boolean>;
+}
+let autostartHost: AutostartHost | null = null;
+export function setAutostartHost(host: AutostartHost | null): void {
+  autostartHost = host;
 }
 
-export async function setAutostart(appExe: string | null, enabled: boolean): Promise<boolean> {
-  if (!appExe || !hasWindowsHost()) return false;
-  return await requestWindowsHost(enabled ? "startup-enable" : "startup-disable") === "ok";
+/** Whether "Start with Windows" is on for this exe. null = not available (dev run, non-Windows). */
+export function getAutostart(appExe: string | null): Promise<boolean | null> {
+  return autostartHost && appExe ? autostartHost.get() : Promise.resolve(null);
+}
+
+export function setAutostart(appExe: string | null, enabled: boolean): Promise<boolean> {
+  return autostartHost && appExe ? autostartHost.set(enabled) : Promise.resolve(false);
 }
 
 export type NetworkCategory = "Private" | "Public" | "DomainAuthenticated" | "Unknown";

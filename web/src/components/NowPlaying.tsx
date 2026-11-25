@@ -470,25 +470,14 @@ function PlayerSheet() {
           <div className="player-meta" key={v?.videoId ?? "none"}>
             <h1 className="player-title">{v ? v.title || (v.metadataFilled ? "Unknown title" : "Loading…") : "Nothing playing"}</h1>
             <p className="player-artist">
-              {v ? (
-                <>
-                  {v.author}
-                  {v.album && (
-                    <>
-                      {v.author ? " • " : ""}
-                      {v.albumId ? (
-                        <button className="player-album-link" onClick={goToAlbum}>
-                          {v.album}
-                        </button>
-                      ) : (
-                        v.album
-                      )}
-                    </>
-                  )}
-                </>
-              ) : (
-                "Choose something on Home or Search"
-              )}
+              {v?.author && <span className="player-artist-text">{v.author}</span>}
+              {v?.author && v.album && <span aria-hidden>•</span>}
+              {v?.album && (v.albumId ? (
+                <button className="player-artist-text player-album-link" onClick={goToAlbum}>
+                  {v.album}
+                </button>
+              ) : <span className="player-artist-text">{v.album}</span>)}
+              {!v && <span className="player-artist-text">Choose something on Home or Search</span>}
             </p>
             {h.hint && <p className="player-hint" role="status">{h.hint}</p>}
           </div>

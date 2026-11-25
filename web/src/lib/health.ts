@@ -14,15 +14,12 @@ export function health(s: AppState): Health {
   if (s.conn === "reconnecting") return { label: "Reconnecting", tone: "warn", stale: true, hint: "Reconnecting to your PC…" };
   if (s.conn === "disconnected")
     return { label: "Offline", tone: "bad", stale: true, hint: "Can't reach your PC. Check the Wi-Fi and that YTM Remote is running." };
-  switch (s.status?.companion) {
-    case "connected":
+  switch (s.status?.phase) {
+    case "ready":
       return { label: "Connected", tone: "ok", stale: false, hint: null };
-    case "offline":
-      return { label: "YouTube Music closed", tone: "bad", stale: true, hint: "Open YouTube Music Desktop on your PC." };
-    case "auth_required":
-    case "authorizing":
-      return { label: "Needs permission", tone: "bad", stale: true, hint: "Open YTM Remote on your PC to allow access to YouTube Music Desktop." };
+    case "sign_in_required":
+      return { label: "Sign in on your PC", tone: "bad", stale: true, hint: s.status.detail };
     default:
-      return { label: "Connecting", tone: "warn", stale: true, hint: null };
+      return { label: "Loading YouTube Music", tone: "warn", stale: true, hint: s.status?.detail ?? null };
   }
 }

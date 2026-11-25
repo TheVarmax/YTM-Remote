@@ -16,8 +16,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/server/**/*.ts", "test/**/*.ts", "scripts/**/*.{ts,mjs}", "*.config.{ts,js}"],
+    files: ["src/server/**/*.ts", "src/electron/**/*.ts", "test/**/*.ts", "scripts/**/*.{ts,mjs}", "*.config.{ts,js}"],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ["src/electron/page-adapter.js"],
+    languageOptions: { globals: globals.browser, sourceType: "script" },
   },
   {
     files: ["web/src/**/*.{ts,tsx}"],
