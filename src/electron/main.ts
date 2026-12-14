@@ -154,8 +154,22 @@ function selectTab(tab: Tab): void {
   void tabBar?.webContents.executeJavaScript(`setActive(${JSON.stringify(tab)})`).catch(() => undefined);
 }
 
+/**
+ * The player identifies itself as the plain Chrome it is built on. Electron's default user agent adds
+ * "Electron/x" and "ytm-remote/x", and YouTube treats unknown clients differently (formats, sign-in pages).
+ * Derived from the session's own UA, so the Chrome version always matches the bundled Chromium.
+ */
+function chromeUserAgent(ua: string): string {
+  return ua
+    .replace(/\sElectron\/\S+/i, "")
+    .replace(new RegExp(`\\s${app.getName().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\/\\S+`, "i"), "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function createMusicView(): WebContentsView {
   const ses = session.fromPartition(PLAYER_PARTITION);
+  ses.setUserAgent(chromeUserAgent(ses.getUserAgent()));
   ses.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === "fullscreen"));
   ses.setPermissionCheckHandler((_wc, permission) => permission === "fullscreen");
   const view = new WebContentsView({
