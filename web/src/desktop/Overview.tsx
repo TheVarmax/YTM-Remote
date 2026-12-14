@@ -11,6 +11,22 @@ const PLAYER_STATUS: Record<AdminStatus["player"]["phase"], [string, Tone]> = {
 
 export function Overview({ s }: { s: AdminStatus }) {
   const [copied, setCopied] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [notice, setNotice] = useState("");
+  const checkFirewall = async (action: "check" | "repair") => {
+    setChecking(true);
+    setNotice(action === "repair" ? "Approve the Windows administrator prompt." : "Checking firewall…");
+    const messages = {
+      configured: "Private network rule found. Use the same non-guest network on both devices.",
+      blocked: "An inbound block rule exists for this app. Review it in Windows Defender Firewall with Advanced Security.",
+      missing: "No matching private network rule. Select Repair firewall to add one.",
+      busy: "Firewall check already in progress.",
+      failed: "Windows could not complete this operation. Check administrator permissions.",
+    };
+    const { data } = await post<{ result?: keyof typeof messages }>("/api/admin/firewall", { action });
+    setNotice(messages[data.result ?? "failed"]);
+    setChecking(false);
+  };
   const [playerText, playerTone] = PLAYER_STATUS[s.player.phase];
   const selected = s.addresses.find(a => a.selected);
   const publicNetwork = selected?.category === "Public";
@@ -93,13 +109,22 @@ export function Overview({ s }: { s: AdminStatus }) {
             <div className="note warn">
               <ShieldAlert size={16} aria-hidden />
               <div>
-                Windows treats this network as <b>Public</b>, so phones cannot connect. If this is your home network, set it to{" "}
+                The phone firewall rule does not apply to <b>Public</b> networks. If you trust this home network, set it to{" "}
                 <b>Private</b>.{" "}
                 <button className="link" onClick={() => void post("/api/admin/open", { target: "network-settings" })}>
                   Open network settings
                 </button>
               </div>
             </div>
+          )}
+          {s.firewallSupported && (
+            <>
+              <div className="btn-row">
+                <button className="btn" disabled={checking} onClick={() => void checkFirewall("check")}>Check firewall</button>
+                <button className="btn" disabled={checking} onClick={() => void checkFirewall("repair")}>Repair firewall</button>
+              </div>
+              {notice && <p className="note" role="status">{notice}</p>}
+            </>
           )}
         </section>
 

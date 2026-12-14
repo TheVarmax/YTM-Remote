@@ -27,6 +27,7 @@ SignTool=ytmrelease
 #endif
 
 [Tasks]
+Name: "firewall"; Description: "Allow phones on the local subnet of private networks (requires administrator approval)"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [InstallDelete]
@@ -89,11 +90,36 @@ begin
     SuppressibleMsgBox('Exit YTM Remote using its tray menu and retry uninstallation.', mbError, MB_OK, IDOK);
 end;
 
+procedure ConfigureFirewall(Installing: Boolean);
+var
+  Args, Failure, Dir: String;
+  Code: Integer;
+begin
+  Dir := ExpandConstant('{app}');
+  if Installing then begin
+    Args := '--setup-firewall';
+    Failure := 'Windows firewall setup did not finish. Use Repair firewall in Control centre.';
+  end else begin
+    Args := '--remove-firewall';
+    Failure := 'Could not remove the YTM Remote private LAN rule. Check Windows Defender Firewall.';
+  end;
+  if not Exec(AddBackslash(Dir) + 'YTM Remote.exe', Args, Dir, SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
+    SuppressibleMsgBox(Failure, mbInformation, MB_OK, IDOK);
+end;
+
+procedure CurStepChanged(Step: TSetupStep);
+begin
+  if (Step = ssPostInstall) and WizardIsTaskSelected('firewall') and not WizardSilent then
+    ConfigureFirewall(True);
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Autorun: String;
 begin
   { Remove "Start with Windows" only when it points at this installation. }
+  if (Step = usUninstall) and not UninstallSilent then
+    ConfigureFirewall(False);
   if (Step = usUninstall) and RegQueryStringValue(HKCU, AutorunKey, 'YTM Remote', Autorun) and
     (Pos(Lowercase(ExpandConstant('{app}\YTM Remote.exe')), Lowercase(Autorun)) > 0) then
     RegDeleteValue(HKCU, AutorunKey, 'YTM Remote');

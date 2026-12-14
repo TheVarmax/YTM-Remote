@@ -14,6 +14,7 @@ interface RangeProps {
   /** After commit, keep showing the committed value until the incoming value is within this distance (or 2.5 s pass). */
   tolerance: number;
   className?: string;
+  readout?: (value: number) => React.ReactNode;
 }
 
 /**
@@ -52,30 +53,34 @@ export function Range(p: RangeProps) {
     return () => el.removeEventListener("change", onChange);
   }, []);
 
-  const shown = drag ?? held?.v ?? p.value;
   const max = Math.max(p.max, 0.0001);
+  const shown = Math.min(max, Math.max(0, drag ?? held?.v ?? p.value));
   const pct = Math.min(100, Math.max(0, (shown / max) * 100));
 
   return (
-    <input
-      ref={ref}
-      type="range"
-      className={`range ${p.className ?? ""}`}
-      aria-label={p.label}
-      aria-valuetext={p.valueText(shown)}
-      min={0}
-      max={max}
-      step={p.step ?? 1}
-      value={shown}
-      disabled={p.disabled}
-      style={{ "--slider-progress": `${pct}%` } as React.CSSProperties}
-      onInput={e => {
-        const v = Number((e.target as HTMLInputElement).value);
-        setDrag(v);
-        p.onScrub?.(v);
-      }}
-      onChange={() => undefined}
-      onPointerCancel={() => setDrag(null)}
-    />
+    <>
+      <input
+        ref={ref}
+        type="range"
+        className={`range ${p.className ?? ""}`}
+        aria-label={p.label}
+        aria-valuetext={p.valueText(shown)}
+        min={0}
+        max={max}
+        step={p.step ?? 1}
+        value={shown}
+        disabled={p.disabled}
+        style={{ "--slider-progress": `${pct}%` } as React.CSSProperties}
+        onInput={e => {
+          const v = Number((e.target as HTMLInputElement).value);
+          setDrag(v);
+          p.onScrub?.(v);
+        }}
+        onChange={() => undefined}
+        onPointerCancel={() => setDrag(null)}
+        onBlur={() => setDrag(null)}
+      />
+      {p.readout?.(shown)}
+    </>
   );
 }

@@ -4,6 +4,7 @@ import type { BridgeStatus } from "./protocol";
 export interface AdminStatus {
   version: string;
   restartSupported: boolean;
+  firewallSupported: boolean;
   server: { port: number; secure: boolean; startedAt: number };
   player: BridgeStatus;
   track: { title: string; author: string; artwork: string | null; playing: boolean } | null;

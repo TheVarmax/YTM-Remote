@@ -6,6 +6,7 @@ import { BridgeStartError, controlFilePath, pidAlive, startBridge, type ControlF
 import { readJsonFile } from "../server/util/jsonFile";
 import { dataDir, runtimeDir } from "../server/util/paths";
 import { setAutostartHost } from "../server/util/system";
+import { firewall } from "../server/util/firewall";
 import { PageBridge } from "./pageBridge";
 
 /*
@@ -344,7 +345,10 @@ async function shutdownRunningInstance(): Promise<never> {
   return new Promise<never>(() => undefined);
 }
 
-if (process.argv.includes("--shutdown")) {
+if (app.isPackaged && (process.argv.includes("--setup-firewall") || process.argv.includes("--remove-firewall"))) {
+  const action = process.argv.includes("--remove-firewall") ? "remove" : "repair";
+  void firewall(action, loadConfig(dataDir()).port).then(result => app.exit(result === "configured" ? 0 : 1));
+} else if (process.argv.includes("--shutdown")) {
   void shutdownRunningInstance();
 } else if (!app.requestSingleInstanceLock()) {
   app.quit();

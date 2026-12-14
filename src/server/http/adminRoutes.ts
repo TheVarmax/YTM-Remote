@@ -8,6 +8,7 @@ import { SettingsPatchSchema } from "../config";
 import { deviceKind } from "../devices/pairing";
 import { getAutostart, networkCategories, openWithShell, setAutostart } from "../util/system";
 import { APP_VERSION } from "../version";
+import { firewall } from "../util/firewall";
 import type { AppOptions } from "./app";
 import type { ClientSocketHandle } from "./clientSocket";
 import { lanAddresses, mdnsHostname } from "./security";
@@ -49,6 +50,7 @@ export function registerAdminRoutes(app: FastifyInstance, opts: AppOptions, clie
     const phoneUrl = phoneAddress(preferred);
     const s = bridge.state;
     return {
+      firewallSupported: Boolean(opts.appExe) && process.platform === "win32",
       version: APP_VERSION,
       restartSupported: opts.onRestart !== null,
       server: { port: runningPort, secure: opts.config.tls !== null, startedAt },
@@ -153,6 +155,12 @@ export function registerAdminRoutes(app: FastifyInstance, opts: AppOptions, clie
     if (!opts.onRestart) return reply.code(409).send({ error: "unavailable", message: "Restart is handled by the IDE in development" });
     setTimeout(opts.onRestart, 100);
     return { ok: true };
+  });
+  app.post("/api/admin/firewall", async (req, reply) => {
+    const body = z.object({ action: z.enum(["check", "repair"]) }).strict().safeParse(req.body);
+    if (!body.success || !opts.appExe) return reply.code(400).send({ error: "unavailable" });
+    const result = await firewall(body.data.action, opts.config.port);
+    return { result: body.data.action === "repair" && result === "configured" ? await firewall("check", opts.config.port) : result };
   });
   app.post("/api/admin/open", async (req, reply) => {
     const body = OpenBody.safeParse(req.body);

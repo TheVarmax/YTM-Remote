@@ -52,16 +52,14 @@ function set(patch: Partial<AppState>): void {
   state = { ...state, ...patch };
   listeners.forEach(l => l());
 }
-export function useApp(): AppState {
-  return useSyncExternalStore(
-    l => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => state,
-  );
-}
 export const getState = () => state;
+export function subscribeApp(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+export function useApp(): AppState {
+  return useSyncExternalStore(subscribeApp, getState);
+}
 
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 let socket: ClientSocket | null = null;

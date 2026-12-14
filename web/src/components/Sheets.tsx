@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ListEnd, ListPlus, Play } from "lucide-react";
 import { parseYouTubeLink } from "../../../src/shared/protocol";
 import { health } from "../lib/health";
+import { mediaEnabled, setMediaEnabled, supportsMedia } from "../lib/phoneMedia";
 import { unpair, useApp } from "../lib/store";
 import { setTheme, useTheme, type ThemePref } from "../lib/theme";
 import { run, toast } from "../lib/toast";
@@ -14,6 +15,7 @@ export function SettingsSheet() {
   const h = health(app);
   const theme = useTheme();
   const [confirmUnpair, setConfirmUnpair] = useState(false);
+  const [media, setMedia] = useState(mediaEnabled);
   return (
     <Sheet label="Settings" className="settings-sheet" head={<h2 className="sheet-heading">Settings</h2>}>
 
@@ -26,6 +28,17 @@ export function SettingsSheet() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="set-group">
+        <label className="media-option">
+          Lock screen controls
+          <input type="checkbox" checked={supportsMedia && media} disabled={!supportsMedia}
+            onChange={e => { setMedia(e.target.checked); setMediaEnabled(e.target.checked); }} />
+        </label>
+        <p className="sheet-note">{supportsMedia
+          ? "Tap the remote while music plays to show the track on your lock screen. A silent loop may pause other phone audio. Music stays on your PC."
+          : "This browser does not offer media controls here. Try a trusted HTTPS connection."}</p>
       </div>
 
       <div className="set-group">

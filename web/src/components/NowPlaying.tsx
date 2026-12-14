@@ -176,6 +176,8 @@ function PlayerSheet() {
     const observer = new ResizeObserver(() => measure());
     if (appEl) observer.observe(appEl);
     if (fullSlot.current) observer.observe(fullSlot.current);
+    // The slot may move without resizing when the title wraps or a warning appears.
+    if (fullSlot.current?.parentElement) observer.observe(fullSlot.current.parentElement);
     const dock = appEl?.querySelector(".dock");
     if (dock) observer.observe(dock);
     return () => observer.disconnect();
@@ -509,11 +511,13 @@ function PlayerSheet() {
               tolerance={3}
               valueText={x => `${formatTime(x)} of ${formatTime(duration)}`}
               onCommit={x => void run({ type: "seekTo", seconds: x })}
+              readout={x => (
+                <div className="times">
+                  <span>{v?.isLive ? "LIVE" : formatTime(x)}</span>
+                  <span>{v?.isLive ? "" : remaining(x, duration)}</span>
+                </div>
+              )}
             />
-            <div className="times">
-              <span>{v?.isLive ? "LIVE" : formatTime(position)}</span>
-              <span>{v?.isLive ? "" : remaining(position, duration)}</span>
-            </div>
           </div>
 
           <div className="transport">
@@ -553,8 +557,8 @@ function PlayerSheet() {
               valueText={x => `${Math.round(x)}%`}
               onScrub={scrubVolume}
               onCommit={commitVolume}
+              readout={x => <span className="vol-value">{Math.round(x)}</span>}
             />
-            <span className="vol-value">{Math.round(volume)}</span>
           </div>
         </div>
       </section>

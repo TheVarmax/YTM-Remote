@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { startApp } from "./lib/store";
 import { initTheme } from "./lib/theme";
+import { initPhoneMedia } from "./lib/phoneMedia";
 import "./styles.css";
 
 initTheme();
+initPhoneMedia();
 startApp();
 
 // Service Worker only where it is actually allowed (HTTPS with a trusted certificate).

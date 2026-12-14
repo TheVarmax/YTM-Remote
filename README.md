@@ -1,43 +1,36 @@
 # YTM Remote
 
-YouTube Music for Windows with a phone remote for iPhone and Android. Your PC plays the music. Your phone controls it over your local network.
+Control YouTube Music on your Windows PC from an iPhone or Android phone. Audio plays on the PC. The remote opens in your phone’s browser over your local network.
 
-The app has two tabs. Use **YouTube Music** to sign in and play music on the PC. Use **Control centre** to pair phones, manage their access, and change settings.
+[Download the latest release](https://github.com/TheVarmax/YTM-Remote/releases/latest) · Windows 10 (2004 or later) and Windows 11, x64
 
-From the phone you can play, pause, skip, seek, adjust volume, shuffle, repeat, and like tracks. You can also edit the queue, browse your listening history, and open saved playlists, including **Liked Music** and private playlists in your library.
+## Get started
 
-## Install on Windows
+1. Run **YTM-Remote-2.1.0-Setup-x64.exe**. On a trusted home network, leave the firewall option selected and approve the Windows prompt if it appears.
+2. Open **YTM Remote** and sign in to **YouTube Music** on the PC.
+3. Connect both devices to the same local network. In **Control centre → Overview**, scan the QR code with your phone or enter the displayed address in its browser.
+4. Name your phone, compare the pairing codes and approve the request on the PC.
 
-Run `YTM-Remote-2.1.0-Setup-x64.exe` and open **YTM Remote** from the Start menu. This private build supports Windows 10 version 2004 or later and Windows 11 on x64 PCs.
+Keep the app running in the system tray while you listen. You can enable **Start with Windows** in **Settings** and revoke phone access under **Devices**. Installing over an existing copy keeps your settings and paired phones.
 
-The installer updates an existing YTM Remote installation in place and keeps your settings and paired phones. For a portable build, keep the full `release/YTMRemote` folder together and run **YTM Remote.exe** from it.
+## Use the remote
 
-## Connect your phone
+- **Playback** — Tap the mini player to expand it. Swipe the cover sideways to skip tracks, swipe up for the queue or swipe down to collapse the player. Drag the sliders to seek or change the PC player’s volume.
+- **Library** — Browse albums, saved playlists, Liked Music and listening history. Open a playlist to choose a track or play it in order.
+- **Search** — Search the queue, playlists and history locally. To search the YouTube Music catalog, enable **Music search** under **Settings → Phones** on the PC. This optional feature uses an unofficial public endpoint and is off by default.
+- **Lock screen** — Tap the remote while music plays to activate system playback controls in supported browsers. A silent audio loop may interrupt other audio on your phone. Disable **Lock screen controls** in the phone’s settings within YTM Remote to stop it. Background updates depend on the browser and OS.
 
-1. Open the **YouTube Music** tab and sign in to your Google account there.
-2. Connect your PC and phone to the same network. Open **Control centre** → **Overview**, then scan the QR code or open the address shown there.
-3. Name the phone and send a pairing request. Compare the code on both screens and approve the request on the PC. You can revoke access under **Devices**.
+### Add to your Home Screen
 
-Keep YTM Remote running while you use the phone. You can hide it in the Windows tray and enable **Start with Windows** in **Settings**.
-
-### Add to the Home Screen
-
-- **iPhone**. Open the remote in Safari and use **Share** → **Add to Home Screen**. If the Home Screen app asks to pair, approve it on the PC.
-- **Android**. Open the remote in Chrome and use **Add to Home screen**. Choose **Install** if offered or **Create shortcut** to open the remote in Chrome.
-
-### Library and search
-
-Open **Library** to see playlists from the account signed in on the PC. Tap a playlist to browse tracks, then tap a track or use **Play** to start the playlist. Saved playlists and albums use the session in the **YouTube Music** tab.
-
-The **Search** tab searches your queue, playlists, and local history. To also search the YouTube Music catalog, enable **Music search** under **Settings** → **Phones** on the PC. This optional feature uses an unofficial public endpoint. Library browsing works with the switch off.
+On iPhone, open the remote in Safari and select **Share → Add to Home Screen**. On Android, open the Chrome menu and select **Add to Home screen**. Approve a new pairing request if prompted.
 
 ## Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
 | The QR link won't open | Check that both devices are on the same network. Guest Wi-Fi and VPNs may block access. Scan the current QR code after switching networks. |
-| Windows Firewall blocks the phone | In the Windows prompt, allow **YTM Remote** on your private network. Check that Windows marks your home network as **Private**. |
-| The phone asks you to sign in | Sign in in the **YouTube Music** tab on the PC and wait for the page to load. |
+| Windows Firewall blocks the phone | On a trusted home network, check that Windows uses the **Private** profile. In **Control centre → Overview**, select **Check firewall**, then **Repair firewall** if the rule is missing. The rule only allows the app on the local subnet. |
+| The phone asks you to sign in | Sign in on the **YouTube Music** tab on the PC and wait for the page to load. |
 | Library tracks fail to load | Check that the playlist opens in the **YouTube Music** tab, then tap **Try again** on the phone. |
 
 The default port is `8765`. If it is busy, the app tries the next nine ports. The QR code always shows the active address. Choose a network adapter under **Settings** → **Phones** or change the port under **Settings** → **Advanced**.
@@ -53,7 +46,7 @@ npm ci
 npm run app
 ```
 
-The development app uses its own browser profile. Sign in in its **YouTube Music** tab to try account features. For development settings, see `.env.example`. The WebStorm run configurations are in `.run/`.
+The development app uses its own browser profile. Sign in on its **YouTube Music** tab to try account features. For development settings, see `.env.example`. The WebStorm run configurations are in `.run/`.
 
 | Command | Result |
 | --- | --- |
@@ -65,7 +58,7 @@ The development app uses its own browser profile. Sign in in its **YouTube Music
 
 Builds are unsigned by default. To sign locally, set `YTMR_SIGN_CERT_SHA1` to your code-signing certificate thumbprint and set `YTMR_SIGNTOOL` if SignTool is outside your PATH.
 
-- `src/electron/` owns the Windows window, the embedded page and player adapter, and the tray.
+- `src/electron/` manages the desktop window, the embedded page and player adapter, and the tray.
 - `src/server/` runs in Electron and handles phone pairing, live updates, library parsing, and local history.
 - `web/` contains the mobile remote and the **Control centre**.
 - `scripts/windows/` builds the portable app and the installer.
